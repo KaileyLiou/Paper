@@ -15,82 +15,108 @@
     font-size: 36px;
   }
 
+  h2 {
+    color: var(--main);
+    margin-top: 10px;
+  }
+
   button, input {
     font-size: 18px;
     padding: 10px 24px;
     margin: 6px;
-    border-radius: 30px; 
+    border-radius: 30px;
   }
 
-  button { 
+  button {
     background: var(--main);
     color: white;
     border: none;
-    cursor: pointer; 
+    cursor: pointer;
   }
 
-  button:hover { 
-    transform: scale(1.08); 
+  button:hover {
+    transform: scale(1.08);
   }
 
-  #info { 
+  #info, .card {
     background: white;
     color: black;
     padding: 16px;
     border-radius: 16px;
-    font-size: 22px;
+    font-size: 20px;
     margin: 20px auto;
+    box-shadow: 0 4px 12px #0002;
   }
 
-  div { 
-    margin: 20px auto; 
-    border-radius: 4px; 
-    box-shadow: 0 4px 12px #0003; 
-    transition: height 0.4s; 
+  #paper {
+    margin: 20px auto;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px #0003;
+    transition: height 0.4s;
   }
+
 </style>
 
 <title>How Thick Can Paper Get?</title>
 <h1>How Thick Can Paper Get?</h1>
-
-<p>Have you ever wondered how tall a piece of paper would get if you could fold it in half over and over again? Test your guess here!</p>
+<p>Have you ever wondered how tall a piece of paper would get if you could fold it in half over and over again? Test your guess below!</p>
 
 <button id="fold">Fold</button>
-<p id="info"></p>
 <button id="reset">Reset</button>
+
+<p id="info"></p>
+<div id="paper"></div>
+
+<div class="card">
+  <h2>Why does it grow so fast?</h2>
+  <p>When you add 1 each step (linear growth), 10 steps only gets you to 10.</p>
+  <p>When you double each step (exponential growth), the thickness multiplies by 2 every single time: 0.1 mm → 0.2 mm → 0.4 mm → 0.8 mm. At first it barely moves, which makes us underestimate how fast it grows later!</p>
+</div>
+
+<div class="card">
+  <h2>The Eiffel Tower</h2>
+  <p>A standard piece of paper is 0.1 mm thick. How many folds does it take to become taller than the Eiffel Tower (330 meters)?</p>
+  <input type="number" id="guess1" placeholder="Enter folds...">
+  <p id="res1"></p>
+</div>
+
+<div class="card">
+  <h2>Mount Everest</h2>
+  <p>How many folds do you think it takes to pass Mount Everest (8,849 meters)?</p>
+  <input type="number" id="guess2" placeholder="Enter folds...">
+  <p id="res2"></p>
+</div>
+
+<div class="card">
+  <h2>The Moon</h2>
+  <p>The Moon is 384,400 km away. How many total folds does it take to reach it?</p>
+  <input type="number" id="guess3" placeholder="Enter folds...">
+  <p id="res3"></p>
+</div>
+
+<div class="card">
+  <h2>Fun Fact:</h2>
+  <p>Because of exponential doubling, it takes just <strong>42 folds</strong> to reach the Moon (even though the first 20 folds barely get you past a football field). At <strong>103 folds</strong>, the paper would be thicker than the entire observable universe!</p>
+</div>
 
 <script>
   let folds = 0;
   let mm = 0.1;
   let paperWidth = 200;
 
-  const picture = document.createElement("div");
+  const picture = document.getElementById("paper");
   picture.style.width = "100px";
   picture.style.background = "repeating-linear-gradient(white 0 8px, gray 8px 10px)";
-  document.body.appendChild(picture);
-
-  const question = document.createElement("p");
-  question.innerHTML = "<strong>How many folds do you think it takes to reach the Moon?</strong>";
-  document.body.appendChild(question);
-
-  const guessInput = document.createElement("input");
-  guessInput.type = "number";
-  guessInput.placeholder = "Enter folds...";
-  document.body.appendChild(guessInput);
-
-  const result = document.createElement("p");
-  document.body.appendChild(result);
-
-  const takeaway = document.createElement("p");
-  takeaway.innerHTML = "<strong>Fun Fact:</strong> Doubling grows so fast that just 42 folds reaches the Moon, and 103 folds would be thicker than the entire universe!";
-  takeaway.style.marginTop = "30px";
-  document.body.appendChild(takeaway);
 
   function update() {
     let text;
-    if (mm < 1000) text = mm + " mm";
-    else if (mm < 1000000) text = (mm / 1000) + " m";
-    else text = (mm / 1000000) + " km";
+    if (mm < 1000) {
+      text = mm.toFixed(1) + " mm";
+    } else if (mm < 1000000) {
+      text = (mm / 1000).toFixed(2) + " m";
+    } else {
+      text = (mm / 1000000).toLocaleString(undefined, { maximumFractionDigits: 2 }) + " km";
+    }
 
     if (mm > 384400000000) {
       text += " (taller than the Moon)";
@@ -110,33 +136,52 @@
       text += " (taller than a cat)";
     }
 
-    if (mm > paperWidth) {
-      text += " (You can't fold it anymore!)";
+    if (mm > paperWidth && folds <= 12) {
+      text += " (In real life, you couldn't fold it anymore!)";
     }
 
-    picture.style.height = folds * 10 + "px";
+    picture.style.height = Math.min(folds * 10, 250) + "px";
     document.getElementById("info").textContent = folds + " folds: " + text;
   }
 
-  document.getElementById("fold").onclick = () => {
-    folds++;
-    mm *= 2;
-    paperWidth /= 2;
+  function doFold(times) {
+    for (let i = 0; i < times; i++) {
+      folds++;
+      mm *= 2;
+      paperWidth /= 2;
+    }
     update();
-  };
+  }
+
+  document.getElementById("fold").onclick = () => doFold(1);
+  document.getElementById("fold5").onclick = () => doFold(5);
 
   document.getElementById("reset").onclick = () => {
     folds = 0;
     mm = 0.1;
     paperWidth = 200;
-    guessInput.value = "";
-    result.textContent = "";
+    ["guess1", "guess2", "guess3"].forEach(id => document.getElementById(id).value = "");
+    ["res1", "res2", "res3"].forEach(id => document.getElementById(id).textContent = "");
     update();
   };
 
-  guessInput.onchange = () => {
-    result.textContent = Number(guessInput.value) === 42 ? "You guessed it!" : "Try again!";
-  };
+  function checkGuess(inputId, resId, answer) {
+    document.getElementById(inputId).onchange = (e) => {
+      const val = Number(e.target.value);
+      const res = document.getElementById(resId);
+      if (val === answer) {
+        res.textContent = "Spot on! " + answer + " folds does it.";
+      } else if (val < answer) {
+        res.textContent = "Too low! Try a higher number.";
+      } else {
+        res.textContent = "Too high! Doubling works faster than that.";
+      }
+    };
+  }
+
+  checkGuess("guess1", "res1", 22);
+  checkGuess("guess2", "res2", 27);
+  checkGuess("guess3", "res3", 42);
 
   update();
 </script>
