@@ -1,0 +1,130 @@
+<style>
+  body {
+    --main: #4e8ae3;
+    --back: #eef6ff;
+    background: var(--back);
+    font-family: "Trebuchet MS", sans-serif;
+    text-align: center;
+    max-width: 500px;
+    margin: 30px auto;
+    padding: 20px;
+  }
+
+  h1 {
+    color: var(--main);
+    font-size: 36px;
+  }
+
+  button, input {
+    font-size: 18px;
+    padding: 10px 24px;
+    margin: 6px;
+    border-radius: 30px; 
+  }
+
+  button { 
+    background: var(--main);
+    color: white;
+    border: none;
+    cursor: pointer; 
+  }
+
+  button:hover { 
+    transform: scale(1.08); 
+  }
+
+  #info { 
+    background: white;
+    color: black;
+    padding: 16px;
+    border-radius: 16px;
+    font-size: 22px;
+    margin: 20px auto;
+  }
+
+  div { 
+    margin: 20px auto; 
+    border-radius: 4px; 
+    box-shadow: 0 4px 12px #0003; 
+    transition: height 0.4s; 
+  }
+</style>
+
+<h1>How Thick Can Paper Get?</h1>
+<title>How Thick Can Paper Get?</title>
+<p>Have you ever wondered how tall a piece of paper would get if you could fold it in half over and over again? Test your guess here!</p>
+<button id="fold">Fold</button>
+<p id="info"></p>
+<button id="reset">Reset</button>
+
+<script>
+let folds = 0;
+let mm = 0.1;
+let paperWidth = 200;
+
+const picture = document.createElement("div");
+picture.style.width = "100px";
+picture.style.background = "repeating-linear-gradient(white 0 8px, gray 8px 10px)";
+document.body.appendChild(picture);
+
+const guessInput = document.createElement("input");
+guessInput.type = "number";
+document.body.appendChild(guessInput);
+
+const result = document.createElement("p");
+document.body.appendChild(result);
+
+function update() {
+  let text;
+  if (mm < 1000) text = mm + " mm";
+  else if (mm < 1000000) text = (mm / 1000) + " m";
+  else text = (mm / 1000000) + " km";
+
+  if (mm > 384400000000) {
+    text += " (taller than the Moon)";
+  } else if (mm > 100000000) {
+    text += " (taller than space)";
+  } else if (mm > 10000000) {
+    text += " (taller than a plane)";
+  } else if (mm > 8849000) {
+    text += " (taller than Everest)";
+  } else if (mm > 330000) {
+    text += " (taller than the Eiffel Tower)";
+  } else if (mm > 5500) {
+    text += " (taller than a giraffe)";
+  } else if (mm > 1700) {
+    text += " (taller than a human)";
+  } else if (mm > 250) {
+    text += " (taller than a cat)";
+  }
+
+  if (mm > paperWidth) {
+    text += " (You can't fold it anymore!)";
+  }
+
+  picture.style.height = folds * 10 + "px";
+  document.getElementById("info").textContent = folds + " folds: " + text;
+}
+
+document.getElementById("fold").onclick = () => {
+  folds++;
+  mm *= 2;
+  paperWidth /= 2;
+  update();
+};
+
+document.getElementById("reset").onclick = () => {
+  folds = 0;
+  mm = 0.1;
+  paperWidth = 200;
+  guessInput.value = "";
+  result.textContent = "";
+  update();
+};
+
+guessInput.onchange = () => {
+  result.textContent = Number(guessInput.value) === 42 ? "You guessed it!" : "Try again!";
+};
+
+update();
+</script>
