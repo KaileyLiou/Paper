@@ -10,7 +10,7 @@
     margin: 40px auto;
     padding: 20px;
   }
-  
+
   h1 {
     color: var(--main);
     font-size: 36px;
@@ -77,6 +77,27 @@
   <h2>Why does it grow so fast?</h2>
   <p>When you add 1 each step (linear growth), 10 steps only gets you to 10.</p>
   <p>When you double each step (exponential growth), the thickness multiplies by 2 every single time: 0.1 mm → 0.2 mm → 0.4 mm → 0.8 mm. At first it barely moves, which makes us underestimate how fast it grows later!</p>
+  <p>Think of the famous <strong>wheat and chessboard</strong> legend: if you put 1 grain of rice on the first square of a chessboard and double it on every square, by square 64 you would have over 18 quintillion grains (enough to bury the entire Earth in rice)!</p>
+</div>
+
+<div class="card">
+  <h2>Linear vs. exponential race</h2>
+  <p>Drag the slider to compare <strong>stacking</strong> sheets of paper (linear) against <strong>folding</strong> a single sheet (exponential):</p>
+  <input type="range" id="raceSlider" min="0" max="30" value="0">
+  <p id="raceResult">Steps: 0 | Stacked: 0.1 mm vs. Folded: 0.1 mm</p>
+</div>
+
+<div class="card">
+  <h2>Can you actually fold paper 42 times?</h2>
+  <p>In real life, a normal sheet of printer paper hits a wall around <strong>7 or 8 folds</strong>. Every time you fold paper, you lose width and gain thickness. Eventually the paper becomes thicker than it is wide, leaving nothing left to bend around the spine.</p>
+  <p>In 2002, high school student <strong>Britney Gallivan</strong> proved you could beat the 8-fold myth by deriving the exact math formula for paper folding and folding a 1.2 km roll of toilet paper <strong>12 times</strong> (the current world record)!</p>
+</div>
+
+<div class="card">
+  <h2>Challenge: beat your own height!</h2>
+  <p>Enter your height in centimeters to see how many folds it takes for the paper to become taller than you:</p>
+  <input type="number" id="userHeight" placeholder="Height in cm...">
+  <p id="heightRes"></p>
 </div>
 
 <div class="card">
@@ -114,15 +135,14 @@
   picture.style.width = "100px";
   picture.style.background = "repeating-linear-gradient(white 0 8px, gray 8px 10px)";
 
+  function formatSize(valMm) {
+    if (valMm < 1000) return valMm.toFixed(1) + " mm";
+    if (valMm < 1000000) return (valMm / 1000).toFixed(2) + " m";
+    return (valMm / 1000000).toLocaleString(undefined, { maximumFractionDigits: 2 }) + " km";
+  }
+
   function update() {
-    let text;
-    if (mm < 1000) {
-      text = mm.toFixed(1) + " mm";
-    } else if (mm < 1000000) {
-      text = (mm / 1000).toFixed(2) + " m";
-    } else {
-      text = (mm / 1000000).toLocaleString(undefined, { maximumFractionDigits: 2 }) + " km";
-    }
+    let text = formatSize(mm);
 
     if (mm > 384400000000) {
       text += " (taller than the Moon)";
@@ -165,9 +185,31 @@
     folds = 0;
     mm = 0.1;
     paperWidth = 200;
-    ["guess1", "guess2", "guess3"].forEach(id => document.getElementById(id).value = "");
-    ["res1", "res2", "res3"].forEach(id => document.getElementById(id).textContent = "");
+    ["guess1", "guess2", "guess3", "userHeight"].forEach(id => document.getElementById(id).value = "");
+    ["res1", "res2", "res3", "heightRes"].forEach(id => document.getElementById(id).textContent = "");
+    document.getElementById("raceSlider").value = 0;
+    document.getElementById("raceResult").textContent = "Steps: 0 | Stacked: 0.1 mm vs. Folded: 0.1 mm";
     update();
+  };
+
+  document.getElementById("raceSlider").oninput = (e) => {
+    const steps = Number(e.target.value);
+    const linearMm = 0.1 * (steps + 1);
+    const expMm = 0.1 * Math.pow(2, steps);
+    document.getElementById("raceResult").textContent = "Steps: " + steps + " | Stacked: " + formatSize(linearMm) + " vs. Folded: " + formatSize(expMm);
+  };
+
+  document.getElementById("userHeight").oninput = (e) => {
+    const cm = Number(e.target.value);
+    const out = document.getElementById("heightRes");
+    if (!cm || cm <= 0) {
+      out.textContent = "";
+      return;
+    }
+    const targetMm = cm * 10;
+    const neededFolds = Math.ceil(Math.log2(targetMm / 0.1));
+    const finalMm = 0.1 * Math.pow(2, neededFolds);
+    out.textContent = "It takes " + neededFolds + " folds (" + formatSize(finalMm) + ") to beat your height!";
   };
 
   function checkGuess(inputId, resId, answer) {
